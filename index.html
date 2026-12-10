@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>ChatGaming PC</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f32;--panel2:#1b2940;--line:#2a3a54;--text:#edf4ff;--muted:#9aabc4;--accent:#65d6c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#1a3651 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 5%;border-bottom:1px solid var(--line);background:#0b1220cc;position:sticky;top:0;backdrop-filter:blur(12px)}
+.logo{font-weight:800;font-size:21px;letter-spacing:.3px}.logo span{color:var(--accent)}.status{color:var(--muted);font-size:13px}
+main{max-width:1120px;margin:36px auto;padding:0 20px}.hero{padding:34px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#182941,#122033);display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}
+h1{font-size:clamp(30px,5vw,48px);margin:0 0 12px}.hero p,.muted{color:var(--muted);line-height:1.6}.pill{display:inline-block;padding:6px 10px;border:1px solid #35645f;border-radius:99px;color:var(--accent);font-size:12px;margin-bottom:15px}
+.stat{padding:18px;background:#0c1728;border:1px solid var(--line);border-radius:16px}.stat strong{font-size:26px;display:block}.stat small{color:var(--muted)}
+h2{margin:32px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}.card h3{margin:8px 0}.card p{color:var(--muted);min-height:42px;line-height:1.45;font-size:14px}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#08201e;font-weight:750;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:focus,input:focus{outline:2px solid var(--accent);outline-offset:2px}
+#game{margin-top:15px;min-height:190px}.tiles{display:grid;grid-template-columns:repeat(4,58px);gap:8px;margin:15px 0}.tile{height:58px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:22px;font-weight:800;border:1px solid var(--line)}
+input{background:#0b1423;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;width:min(100%,420px)}
+footer{padding:30px 5%;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding:23px}header{padding:15px 20px}.status{display:none}}
+</style></head>
+<body>
+<header><div class="logo">ChatGaming <span>PC</span></div><div class="status">Browser gaming hub · Prototype</div></header>
+<main>
+<section class="hero"><div><span class="pill">WELCOME TO YOUR GAME HUB</span><h1>Your games.<br>Right in the browser.</h1><p>ChatGaming PC is a browser-based game hub. It can run games built for the web on your device. A cloud computer is a separate service and must be connected and funded before it can stream demanding PC software.</p><button onclick="document.querySelector('#library').scrollIntoView({behavior:'smooth'})">Explore games</button></div><div class="stat"><strong>0 downloads</strong><small>These demo games run in this page.</small><hr style="border-color:var(--line);margin:17px 0"><strong>Cloud PC: not connected</strong><small>No remote GPU is included in this prototype.</small></div></section>
+<h2 id="library">Your game library</h2><section class="grid">
+<article class="card"><div style="font-size:30px">🧩</div><h3>Number Tiles</h3><p>Slide numbered tiles and combine matching values. A quick puzzle challenge.</p><button onclick="startTiles()">Play now</button></article>
+<article class="card"><div style="font-size:30px">⚡</div><h3>Reaction Test</h3><p>Wait for the panel to turn green, then test your reaction time.</p><button onclick="startReaction()">Play now</button></article>
+<article class="card"><div style="font-size:30px">🧠</div><h3>Memory Match</h3><p>Find matching pairs in this simple memory game.</p><button onclick="startMemory()">Play now</button></article>
+</section>
+<section class="card" id="game"><h2 style="margin-top:0">Game screen</h2><p class="muted">Choose a game from your library to start playing.</p></section>
+<h2>Cloud PC connection</h2><section class="card"><h3>Connect a remote computer later</h3><p class="muted">When you have a legitimate remote desktop or game-streaming server, its provider's connection method can be added here. This field does not create a server or GPU, and you should only connect to services you are authorized to use.</p><input id="remote" type="url" placeholder="Remote service address (optional)" aria-label="Remote service address"><button class="secondary" onclick="alert('Connection is not configured yet. A compatible streaming client and server are required.')">Connection status</button></section>
+</main><footer>ChatGaming PC · Early prototype · Built for browser-playable games</footer>
+<script>
+const screen=document.getElementById('game');
+function startTiles(){let a=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,''];function draw(){screen.innerHTML='<h2 style="margin-top:0">Number Tiles</h2><p class="muted">Arrange the numbers from 1 to 15. Tap a tile beside the empty space.</p><div class="tiles">'+a.map((v,i)=>'<button class="tile" style="padding:0;background:'+(v===''?'#0b1423':'var(--panel2)')+';color:var(--text)" onclick="moveTile('+i+')">'+v+'</button>').join('')+'</div><button class="secondary" onclick="startTiles()">Shuffle again</button>'}window.moveTile=i=>{let e=a.indexOf(''),r=Math.floor(i/4),c=i%4,er=Math.floor(e/4),ec=e%4;if(Math.abs(r-er)+Math.abs(c-ec)===1){[a[i],a[e]]=[a[e],a[i]];draw();if(a.slice(0,15).every((v,j)=>v===j+1))screen.insertAdjacentHTML('beforeend','<p>You solved it! 🎉</p>')}};for(let i=0;i<100;i++){let e=a.indexOf(''),n=[e-4,e+4,e-1,e+1].filter(x=>x>=0&&x<16&&!(Math.abs(Math.floor(x/4)-Math.floor(e/4))+Math.abs(x%4-e%4)>1));let x=n[Math.floor(Math.random()*n.length)];[a[e],a[x]]=[a[x],a[e]]}draw()}
+function startReaction(){screen.innerHTML='<h2 style="margin-top:0">Reaction Test</h2><p class="muted" id="hint">Press start, wait for green, then tap as quickly as you can.</p><button id="react" onclick="reaction()">Start</button>';window.reaction=()=>{let b=document.getElementById('react'),h=document.getElementById('hint');if(b.dataset.ready==='yes'){h.textContent='Your reaction: '+(Date.now()-Number(b.dataset.time))+' ms';b.dataset.ready='';b.textContent='Try again';b.style.background='var(--accent)';return}b.disabled=true;b.textContent='Wait…';b.style.background='#b88b46';setTimeout(()=>{b.disabled=false;b.dataset.ready='yes';b.dataset.time=Date.now();b.textContent='TAP NOW';b.style.background='#53d68a';h.textContent='Go!'},1000+Math.random()*3000)}}
+function startMemory(){let vals=['🍀','🚀','🌙','🎈','🍀','🚀','🌙','🎈'].sort(()=>Math.random()-.5),open=[],done=[];screen.innerHTML='<h2 style="margin-top:0">Memory Match</h2><p class="muted">Find all four matching pairs.</p><div class="tiles" id="mem"></div>';let g=document.getElementById('mem');vals.forEach((v,i)=>{let b=document.createElement('button');b.className='tile';b.textContent='?';b.onclick=()=>{if(open.length===2||done.includes(i)||open.includes(i))return;b.textContent=v;open.push(i);if(open.length===2){if(vals[open[0]]===vals[open[1]]){done.push(...open);open=[];if(done.length===8)screen.insertAdjacentHTML('beforeend','<p>You matched every pair! 🎉</p>')}else setTimeout(()=>{open.forEach(k=>g.children[k].textContent='?');open=[]},700)}};g.appendChild(b)})}
+</script></body></html>
