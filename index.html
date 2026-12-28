@@ -9,53 +9,73 @@
 <section id="play"><div class="playhead"><div><div class="tag">NOW PLAYING</div><h2 id="gameTitle">Game</h2></div><button class="secondary" onclick="closeGame()">✕ Back to library</button></div><div class="hud"><span id="score">Score: 0</span><span id="best">Best: 0</span><span id="status">Ready</span></div><div class="stage"><canvas id="canvas" width="900" height="480"></canvas></div><div class="notice" id="notice">Press Start to play</div><div class="controls" id="controls"></div><div class="help" id="help">Use arrow keys or touch controls. Press Space to start / jump.</div><div class="controls"><button id="start">Start game</button><button class="secondary" onclick="resetGame()">Restart</button></div></section>
 </main><footer>ChatGaming PC · Original mini-games · Runs locally in your browser</footer>
 <script>
-const games=[["🏎️","Street Racer","Race traffic, collect coins and beat your best distance.","racer","Racing"],["⚡","Neon Runner","Jump over hazards and survive as the speed increases.","runner","Arcade"],["🏝️","Survival Island","Gather supplies and stay safe as the island gets tougher.","island","Adventure"],["🛡️","Tower Defense","Place towers and stop enemies reaching the exit.","defense","Strategy"],["🏍️","Bike Stunt X","Land jumps cleanly and ride as far as you can.","bike","Racing"],["🚘","Drift City","Slide around corners and chain drift points.","drift","Racing"],["🧗","Obby Challenge","Jump between platforms and reach the finish.","obby","Platformer"],["🧟","Zombie Escape","Dodge the horde and reach the safe zone.","zombie","Action"],["⚽","Football Stars","Take penalty shots past the goalkeeper.","football","Sports"],["🚀","Galaxy Wars","Blast incoming ships and survive enemy waves.","space","Action"],["🥊","Stickman Arena","Fight waves of rivals using timing and movement.","fight","Action"],["🚚","Monster Truck","Climb rough terrain and keep your truck upright.","truck","Racing"],["🔐","Escape Room 3D","Explore a room, find clues and unlock the exit.","escape","Adventure"],["🏃","City Dash","Sprint through city lanes and dodge obstacles.","dash","Arcade"],["🏁","Kart Racing","Race rival karts around a looping track.","kart","Racing"],["🥷","Ninja Quest","Leap over traps and collect hidden scrolls.","ninja","Platformer"],["✈️","Flight Simulator","Pilot through rings and avoid storm clouds.","flight","Simulation"],["⚔️","Dungeon Quest","Explore rooms, battle monsters and collect treasure.","dungeon","Adventure"],["🏀","Basketball Pro","Aim, set power and sink baskets for a high score.","basketball","Sports"],["🚓","Police Chase","Pursue targets through traffic without crashing.","police","Racing"]];let category='All',current=null,raf=0,game=null;
-const $=id=>document.getElementById(id);
-function render(){const q=$('search').value.toLowerCase();const cats=['All','Racing','Action','Arcade','Adventure','Sports','Platformer','Strategy','Simulation'];$('filters').innerHTML=cats.map(c=>'<button class="secondary" style="'+(c===category?'border-color:#72f0ce;color:#72f0ce':'')+'" onclick="category=\''+c+'\';render()">'+c+'</button>').join('');$('games').innerHTML=games.filter(g=>(category==='All'||g[4]===category)&&(g[1]+' '+g[2]).toLowerCase().includes(q)).map(g=>'<article class="game"><div class="art">'+g[0]+'</div><div class="gamebody"><div class="tag">'+g[4]+'</div><h3>'+g[1]+'</h3><p>'+g[2]+'</p><button onclick="openGame(\''+g[3]+'\')">PLAY NOW</button></div></article>').join('')}
-function closeGame(){cancelAnimationFrame(raf);$('play').classList.remove('active');$('play').scrollIntoView({behavior:'smooth',block:'nearest'})}
-function say(t){$('notice').textContent=t}
+const games=[["🏎️","Street Racer","Dodge traffic, collect nitro and survive the highway.","racer","Racing"],["⚡","Neon Runner","Time your jumps, slide under barriers and chase distance.","runner","Arcade"],["🏝️","Survival Island","Gather wood, food and water before nightfall; build a camp.","island","Adventure"],["🛡️","Tower Defense","Place towers, manage coins and stop enemy waves reaching the gate.","defense","Strategy"],["🏍️","Bike Stunt X","Land jumps cleanly and ride as far as you can.","bike","Racing"],["🚘","Drift City","Slide around corners and chain drift points.","drift","Racing"],["🧗","Obby Challenge","Jump between platforms and reach the finish.","obby","Platformer"],["🧟","Zombie Escape","Dodge the horde and reach the safe zone.","zombie","Action"],["⚽","Football Stars","Take penalty shots past the goalkeeper.","football","Sports"],["🚀","Galaxy Wars","Blast incoming ships and survive enemy waves.","space","Action"],["🥊","Stickman Arena","Fight waves of rivals using timing and movement.","fight","Action"],["🚚","Monster Truck","Climb rough terrain and keep your truck upright.","truck","Racing"],["🔐","Escape Room 3D","Explore a room, find clues and unlock the exit.","escape","Adventure"],["🏃","City Dash","Sprint through city lanes and dodge obstacles.","dash","Arcade"],["🏁","Kart Racing","Race rival karts around a looping track.","kart","Racing"],["🥷","Ninja Quest","Leap over traps and collect hidden scrolls.","ninja","Platformer"],["✈️","Flight Simulator","Pilot through rings and avoid storm clouds.","flight","Simulation"],["⚔️","Dungeon Quest","Explore rooms, battle monsters and collect treasure.","dungeon","Adventure"],["🏀","Basketball Pro","Aim, set power and sink baskets for a high score.","basketball","Sports"],["🚓","Police Chase","Pursue targets through traffic without crashing.","police","Racing"]];
+let category="All",current=null,raf=0,cleanup=()=>{};const $=id=>document.getElementById(id);
+function render(){const q=$("search").value.toLowerCase(),cats=["All","Racing","Action","Arcade","Adventure","Sports","Platformer","Strategy","Simulation"];$("filters").innerHTML=cats.map(c=>'<button class="secondary" style="'+(c===category?"border-color:#72f0ce;color:#72f0ce":"")+'" onclick="category=\''+c+'\';render()">'+c+"</button>").join("");$("games").innerHTML=games.filter(g=>(category==="All"||g[4]===category)&&(g[1]+" "+g[2]).toLowerCase().includes(q)).map(g=>'<article class="game"><div class="art">'+g[0]+'</div><div class="gamebody"><div class="tag">'+g[4]+'</div><h3>'+g[1]+'</h3><p>'+g[2]+'</p><button onclick="openGame(\''+g[3]+'\')">PLAY NOW</button></div></article>').join("")}
+function closeGame(){cancelAnimationFrame(raf);cleanup();$("play").classList.remove("active")}
 function resetGame(){if(current)openGame(current)}
-function openGame(id){current=id;cancelAnimationFrame(raf);const g=games.find(x=>x[3]===id);$('gameTitle').textContent=g[1];$('play').classList.add('active');$('play').scrollIntoView({behavior:'smooth',block:'start'});$('controls').innerHTML='';const c=$('canvas'),ctx=c.getContext('2d');let W=900,H=480,score=0,best=Number(localStorage.getItem('cg-'+id)||0),running=false,over=false,tick=0,player={x:W/2,y:H-75,vx:0,vy:0},objects=[],keys={},last=0,health=3,mode=id;
-$('best').textContent='Best: '+best;$('score').textContent='Score: 0';$('status').textContent='Ready';say('Press Start.');$('help').textContent='Keyboard: ← → / A D to move, Space / ↑ to jump or action. Touch buttons work on phones.';
-function button(label,fn){let b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{e.preventDefault();fn()};$('controls').append(b)}
-button('◀',()=>keys.left=true);button('JUMP / ACTION',()=>action());button('▶',()=>keys.right=true);button('▲',()=>keys.up=true);
-$('controls').querySelectorAll('button').forEach((b,i)=>{b.onpointerdown=e=>{e.preventDefault();if(i===0)keys.left=true;else if(i===2)keys.right=true;else if(i===3)keys.up=true;else action()};b.onpointerup=b.onpointerleave=()=>{keys.left=keys.right=keys.up=false}});
-function action(){if(!running){start();return}if(mode==='basketball'||mode==='football'){let good=Math.random()>.35;score+=good?10:0;say(good?'SCORE! +10':'Saved / missed — aim again');update()}else if(mode==='fight'||mode==='zombie'||mode==='dungeon'){objects=objects.filter(o=>Math.hypot(o.x-player.x,o.y-player.y)>48);score+=5;update()}else if(mode==='escape'){score++;say(score>=3?'The door unlocks — escaped!':'Clue found. Search the room for more clues.');update()}else if(['runner','obby','ninja','dash','bike'].includes(mode)){if(player.y>=H-100)player.vy=-13}else if(mode==='space'||mode==='police'||mode==='racer'||mode==='kart'||mode==='drift'||mode==='truck'||mode==='flight'){player.vx+=(Math.random()-.5)*2;score++;update()}else{score++;update()}}
-function update(){ $('score').textContent='Score: '+score;if(score>best){best=score;localStorage.setItem('cg-'+id,best);$('best').textContent='Best: '+best}}
-function start(){if(running)return;running=true;over=false;tick=0;score=0;health=3;player={x:W/2,y:H-75,vx:0,vy:0};objects=[];say('Go!');$('status').textContent='Playing';last=performance.now();raf=requestAnimationFrame(loop)}
-$('start').onclick=start;
-function end(msg){running=false;over=true;$('status').textContent='Game over';say(msg+' Final score: '+score+'. Press Start to try again.');cancelAnimationFrame(raf)}
-function spawn(){let x=35+Math.random()*(W-70),y=-30;let type='bad';if(mode==='defense')type='enemy';if(mode==='island'||mode==='dungeon')type=Math.random()>.45?'coin':'bad';if(mode==='basketball'||mode==='football')type='target';objects.push({x,y,v:2+Math.random()*3,r:15+Math.random()*9,type,life:0})}
-function loop(now){if(!running)return;let dt=Math.min((now-last)/16,2);last=now;tick++;ctx.clearRect(0,0,W,H);ctx.fillStyle='#101a2d';ctx.fillRect(0,0,W,H);
- // scenic backdrop
- for(let i=0;i<18;i++){ctx.fillStyle=i%2?'#182944':'#1b2b43';ctx.fillRect((i*83-tick*.8)%W,H-45-(i%3)*15,50,8)}
- if(keys.left)player.x-=5*dt;if(keys.right)player.x+=5*dt;if(keys.up&&['flight','island','escape'].includes(mode))player.y-=3*dt;player.x=Math.max(25,Math.min(W-25,player.x));
- const platform=['runner','obby','ninja','dash','bike','truck'].includes(mode);
- if(platform){player.vy+=.65*dt;player.y+=player.vy*dt;if(player.y>H-95){player.y=H-95;player.vy=0}}
- if(mode==='defense'&&tick%45===0)spawn();
- if(['racer','kart','drift','police','truck','bike','flight'].includes(mode)&&tick%30===0)spawn();
- if(['runner','obby','ninja','dash','zombie','space','fight','dungeon','island'].includes(mode)&&tick%38===0)spawn();
- if(['basketball','football'].includes(mode)&&tick%85===0)spawn();
- // track / terrain
- if(['racer','kart','drift','police','bike','truck'].includes(mode)){ctx.fillStyle='#303a4b';ctx.fillRect(180,0,540,H);ctx.strokeStyle='#e8d78a';ctx.setLineDash([25,22]);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(450,-(tick*3%50));ctx.lineTo(450,H);ctx.stroke();ctx.setLineDash([])}
- if(mode==='flight'||mode==='space'){ctx.fillStyle='#18274a';ctx.fillRect(0,0,W,H);for(let i=0;i<35;i++){ctx.fillStyle='#9db9ff';ctx.fillRect((i*137)%W,(i*67+tick*2)%H,3,3)}}
- // spawn and update objects
- for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.y+=o.v*dt*(mode==='defense'?0.65:1);o.life++;let color=o.type==='coin'?'#f6cf56':o.type==='target'?'#ff6e83':o.type==='enemy'?'#f06b71':'#f18b6c';ctx.fillStyle=color;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#101827';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(o.type==='coin'?'★':o.type==='target'?'◎':o.type==='enemy'?'!':'×',o.x,o.y+5);
- if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+17){if(o.type==='coin'||o.type==='target'){score+=10;update()}else if(mode==='defense'){health--;if(health<=0){end('Your base was overrun.');return}}else{health--;if(health<=0){end('You were hit.');return}}objects.splice(i,1)}else if(o.y>H+30){objects.splice(i,1);if(mode==='defense'){score+=2;update()}}
+function openGame(id){
+ cleanup();cancelAnimationFrame(raf);current=id;const g=games.find(x=>x[3]===id),c=$("canvas"),ctx=c.getContext("2d"),W=900,H=480;
+ $("gameTitle").textContent=g[1];$("play").classList.add("active");$("play").scrollIntoView({behavior:"smooth",block:"start"});$("controls").innerHTML="";$("help").textContent="Use arrow keys / A-D. Touch controls are available below the game.";
+ let score=0,best=+(localStorage.getItem("cg-"+id)||0),running=false,frame=0,last=0,keys={},entities=[],lives=3,player={x:450,y:390,vy:0},resources={wood:0,food:0,water:0},coins=100,wave=1,towers=[],enemies=[],spawned=0,base=10,selected=false;
+ const update=()=>{$("score").textContent="Score: "+score;$("best").textContent="Best: "+best;if(score>best){best=score;localStorage.setItem("cg-"+id,best);$("best").textContent="Best: "+best}};
+ const say=t=>$("notice").textContent=t;
+ $("best").textContent="Best: "+best;$("score").textContent="Score: 0";$("status").textContent="Ready";say("Press Start to play.");
+ const addButton=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onpointerdown=e=>{e.preventDefault();fn()};$("controls").append(b);return b};
+ addButton("◀",()=>keys.left=true);addButton("ACTION / JUMP",()=>act());addButton("▶",()=>keys.right=true);
+ $("controls").querySelectorAll("button").forEach((b,i)=>{b.onpointerdown=e=>{e.preventDefault();if(i===0)keys.left=true;else if(i===2)keys.right=true;else act()};b.onpointerup=b.onpointerleave=()=>{keys.left=keys.right=false}});
+ const act=()=>{if(!running){start();return}if(id==="runner"){if(player.y>=365)player.vy=-15}else if(id==="island"){let near=entities.find(o=>Math.hypot(o.x-player.x,o.y-player.y)<65);if(near){resources[near.kind]++;entities.splice(entities.indexOf(near),1);score+=5;say("Gathered "+near.kind+" · Wood "+resources.wood+" · Food "+resources.food+" · Water "+resources.water);update()}else say("Move close to a resource, then tap ACTION.")}else if(id==="defense"){say("Tap the battlefield to place a tower (cost 40 coins).")}else{score+=2;update()}};
+ let pointer=e=>{if(!running)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(id==="defense"){if(coins>=40){towers.push({x,y,cool:0});coins-=40;say("Tower built · Coins "+coins)}else say("Need 40 coins for a tower.")}else if(id==="island"){player.x=x;player.y=y}};
+ c.addEventListener("pointerdown",pointer);
+ const keydown=e=>{if(["ArrowLeft","ArrowRight","ArrowUp"," ","a","d"].includes(e.key))e.preventDefault();if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;if(e.key===" "||e.key==="ArrowUp")act()};
+ const keyup=e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false};
+ window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);cleanup=()=>{c.removeEventListener("pointerdown",pointer);window.removeEventListener("keydown",keydown);window.removeEventListener("keyup",keyup)};
+ function start(){if(running)return;running=true;frame=0;last=performance.now();$("status").textContent="Playing";say(id==="defense"?"Tap the field to build towers.":"Good luck!");raf=requestAnimationFrame(loop)}
+ $("start").onclick=start;
+ function finish(msg){running=false;$("status").textContent="Finished";say(msg+" Final score: "+score+". Press Start to replay.");cancelAnimationFrame(raf)}
+ function text(t,x,y,size=18,color="#eaf2ff",align="left"){ctx.fillStyle=color;ctx.font="bold "+size+"px system-ui";ctx.textAlign=align;ctx.fillText(t,x,y)}
+ function background(){ctx.fillStyle=id==="racer"?"#283448":id==="runner"?"#111a35":id==="island"?"#1d5360":"#17243a";ctx.fillRect(0,0,W,H)}
+ function loop(now){if(!running)return;let dt=Math.min((now-last)/16,2);last=now;frame++;background();
+ if(id==="racer") racer(dt);
+ else if(id==="runner") runner(dt);
+ else if(id==="island") island(dt);
+ else if(id==="defense") defense(dt);
+ else generic(dt);
+ update();raf=requestAnimationFrame(loop)}
+ function racer(dt){
+  ctx.fillStyle="#384354";ctx.fillRect(180,0,540,H);ctx.strokeStyle="#f5df91";ctx.lineWidth=5;ctx.setLineDash([28,25]);ctx.beginPath();ctx.moveTo(450,-(frame*5%53));ctx.lineTo(450,H);ctx.stroke();ctx.setLineDash([]);
+  if(keys.left)player.x-=6*dt;if(keys.right)player.x+=6*dt;player.x=Math.max(220,Math.min(680,player.x));
+  if(frame%42===0)entities.push({x:220+Math.floor(Math.random()*5)*105,y:-55,v:4+Math.min(5,frame/800),coin:Math.random()<.28});
+  entities.forEach(o=>{o.y+=o.v*dt;ctx.fillStyle=o.coin?"#f6cf56":"#ee6570";ctx.fillRect(o.x-22,o.y-30,44,60);text(o.coin?"★":"",o.x,o.y+6,22,"#18202e","center");if(Math.abs(o.x-player.x)<42&&Math.abs(o.y-390)<55&&!o.hit){o.hit=true;if(o.coin){score+=20;say("Nitro coin +20")}else{lives--;say("Crash! "+lives+" lives left");if(lives<=0)finish("Race over.")}}});entities=entities.filter(o=>o.y<540&&!o.hit);
+  text("🏎️",player.x,410,38,"#fff","center");score+=0;if(frame%12===0)score++;text("LIVES "+lives,25,35);text("DISTANCE "+score+" m",25,62,16);
  }
- // player
- let emoji=({racer:'🏎️',runner:'🏃',island:'🧑',defense:'🏰',bike:'🏍️',drift:'🚘',obby:'🤸',zombie:'🧍',football:'⚽',space:'🚀',fight:'🥷',truck:'🚚',escape:'🕵️',dash:'🏃',kart:'🏎️',ninja:'🥷',flight:'✈️',dungeon:'🛡️',basketball:'🏀',police:'🚓'})[mode];
- ctx.font='38px system-ui';ctx.textAlign='center';ctx.fillText(emoji,player.x,player.y+12);
- // game-specific scoring / objectives
- if(tick%50===0){if(['basketball','football','escape'].includes(mode)){score+=1;update()}else if(['racer','kart','drift','police','bike','truck','flight'].includes(mode)){score++;update()}else if(['runner','obby','ninja','dash','space','fight','zombie','dungeon','island'].includes(mode)){score++;update()}}
- if(tick%240===0&&mode==='defense'){say('Protect the base! Lives: '+health)}
- if(tick%600===0&&mode!=='defense'){say('Keep going — score '+score)}
- ctx.fillStyle='#dbe7ff';ctx.font='16px system-ui';ctx.textAlign='left';ctx.fillText('SCORE '+score,20,28);ctx.fillText('♥ '.repeat(health),W-100,28);
- if(running)raf=requestAnimationFrame(loop)}
-function keydown(e){if(!current)return;if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key))e.preventDefault();keys.left=e.key==='ArrowLeft'||e.key.toLowerCase()==='a'?true:keys.left;keys.right=e.key==='ArrowRight'||e.key.toLowerCase()==='d'?true:keys.right;keys.up=e.key==='ArrowUp'||e.key.toLowerCase()==='w'?true:keys.up;if(e.key===' '||e.key==='Enter')action()}
-function keyup(e){if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.up=false}
-window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
-ctx.fillStyle='#dbe7ff';ctx.font='24px system-ui';ctx.textAlign='center';ctx.fillText(g[1],W/2,170);ctx.font='16px system-ui';ctx.fillStyle='#9aaac4';ctx.fillText('Press START to begin',W/2,210);ctx.font='64px system-ui';ctx.fillText(g[0],W/2,315);
+ function runner(dt){
+  ctx.fillStyle="#26385a";ctx.fillRect(0,400,W,80);for(let x=0;x<W;x+=55){ctx.fillStyle="#344c76";ctx.fillRect((x-frame*5%55),385,28,15)}
+  if(keys.left)player.x-=5*dt;if(keys.right)player.x+=5*dt;player.x=Math.max(35,Math.min(865,player.x));player.vy+=.75*dt;player.y+=player.vy*dt;if(player.y>365){player.y=365;player.vy=0}
+  if(frame%48===0)entities.push({x:930,y:365,w:28+Math.random()*25,h:25+Math.random()*38,v:6+Math.min(6,frame/500)});
+  entities.forEach(o=>{o.x-=o.v*dt;ctx.fillStyle="#ff5f83";ctx.fillRect(o.x,o.y-o.h,o.w,o.h);if(o.x<player.x+20&&o.x+o.w>player.x-18&&player.y>365-o.h&&!o.hit){o.hit=true;lives--;say("Obstacle hit · "+lives+" hearts left");if(lives<=0)finish("Run ended.")}});entities=entities.filter(o=>o.x>-50&&!o.hit);
+  text("⚡",player.x,player.y+28,38,"#fff","center");if(frame%10===0)score++;text("DISTANCE "+score+" m",25,35);text("♥ ".repeat(lives),W-130,35,18,"#ff7892");
+ }
+ function island(dt){
+  ctx.fillStyle="#2e8069";ctx.fillRect(0,0,W,H);ctx.fillStyle="#e5c77c";ctx.beginPath();ctx.ellipse(450,245,340,190,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#3c9cb0";ctx.fillRect(0,0,W,65);ctx.fillRect(0,420,W,60);
+  if(keys.left)player.x-=4*dt;if(keys.right)player.x+=4*dt;player.x=Math.max(60,Math.min(840,player.x));
+  if(frame%100===0){let kinds=["wood","food","water"],kind=kinds[Math.floor(Math.random()*3)];entities.push({x:100+Math.random()*700,y:110+Math.random()*270,kind})}
+  entities.forEach(o=>{text(o.kind==="wood"?"🪵":o.kind==="food"?"🍎":"💧",o.x,o.y,30,"#fff","center")});
+  text("🧑",player.x,player.y,38,"#fff","center");if(frame%600===0){if(resources.food<1||resources.water<1){lives--;say("Nightfall: gather food and water. Hearts: "+lives);if(lives<=0)finish("You did not last another night.")}else{resources.food--;resources.water--;score+=30;say("You survived the night! +30 points");update()}}
+  if(frame%12===0)score+=0;text("DAY "+(1+Math.floor(frame/600)),25,30);text("🪵 "+resources.wood+"  🍎 "+resources.food+"  💧 "+resources.water,25,58,18);text("♥ ".repeat(lives),W-130,30,18,"#ff7892");
+  if(frame>0&&frame%600===0&&resources.wood>=3){resources.wood-=3;say("You used 3 wood to reinforce your camp.")}
+ }
+ function defense(dt){
+  ctx.fillStyle="#254d42";ctx.fillRect(0,0,W,H);ctx.strokeStyle="#8caa72";ctx.lineWidth=54;ctx.beginPath();ctx.moveTo(-20,110);ctx.lineTo(180,110);ctx.lineTo(180,350);ctx.lineTo(720,350);ctx.lineTo(720,140);ctx.lineTo(930,140);ctx.stroke();
+  if(frame%70===0){enemies.push({x:-10,y:110,segment:0,hp:3,speed:1.2+wave*.12});spawned++}
+  enemies.forEach(e=>{let pts=[[-10,110],[180,110],[180,350],[720,350],[720,140],[930,140]],a=pts[e.segment],b=pts[e.segment+1];if(!b)return;let dx=b[0]-e.x,dy=b[1]-e.y,d=Math.hypot(dx,dy);if(d<e.speed*dt+2){e.x=b[0];e.y=b[1];e.segment++;if(e.segment>=pts.length-1){e.done=true;base--;say("Enemy reached the gate! Base health "+base);if(base<=0)finish("Your gate was breached.")}}else{e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt}ctx.fillStyle="#f47772";ctx.beginPath();ctx.arc(e.x,e.y,13,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.fillRect(e.x-12,e.y-22,24*e.hp/3,3)});
+  towers.forEach(t=>{ctx.fillStyle="#79d9c3";ctx.fillRect(t.x-14,t.y-14,28,28);t.cool-=dt;if(t.cool<=0){let target=enemies.find(e=>!e.done&&Math.hypot(e.x-t.x,e.y-t.y)<150);if(target){target.hp--;t.cool=28;if(target.hp<=0){target.done=true;coins+=15;score+=15;say("Enemy defeated +15 coins")}}}});
+  enemies=enemies.filter(e=>!e.done);text("COINS "+coins,25,32);text("GATE "+base,25,60);text("WAVE "+wave,770,32);if(frame%900===0){wave++;say("Wave "+wave+" incoming!")}
+  text("Tap anywhere to place tower · 40 coins",W/2,455,16,"#fff","center");
+ }
+ function generic(dt){ctx.fillStyle="#223650";ctx.fillRect(0,370,W,110);if(keys.left)player.x-=5*dt;if(keys.right)player.x+=5*dt;player.x=Math.max(30,Math.min(870,player.x));if(frame%55===0)entities.push({x:Math.random()*850+25,y:-20,v:3+Math.random()*3});entities.forEach(o=>{o.y+=o.v*dt;ctx.fillStyle="#f4c95d";ctx.beginPath();ctx.arc(o.x,o.y,15,0,7);ctx.fill();if(Math.hypot(o.x-player.x,o.y-370)<28){score+=10;o.hit=true}});entities=entities.filter(o=>o.y<500&&!o.hit);text(g[0],player.x,390,36,"#fff","center");if(frame%40===0)score++}
+ // splash screen is replaced when started
+ ctx.fillStyle="#dbe7ff";ctx.font="25px system-ui";ctx.textAlign="center";ctx.fillText(g[1],W/2,170);ctx.font="16px system-ui";ctx.fillStyle="#9aaac4";ctx.fillText("Press START to begin",W/2,210);ctx.font="64px system-ui";ctx.fillText(g[0],W/2,315);
 }
 render();
 </script></body></html>
